@@ -250,11 +250,13 @@ class JominiParser(metaclass=ABCMeta):
             return transform_value_functions[key](value)
         elif key in class_attributes and key not in entity_values:
             class_attribute = class_attributes[key]
+
+            # Handle case where the type is specified as "Type | None"
             _UNION_TYPES = {typing.Union, types.UnionType}
             if typing.get_origin(class_attribute) in _UNION_TYPES:
                 args = typing.get_args(class_attribute)
                 if len(args) == 2 and any(a == types.NoneType for a in args):
-                    class_attribute = [a for a in args if a != types.NoneType][0]
+                    class_attribute = next(a for a in args if a != types.NoneType)
             
             if inspect.isclass(class_attribute) and issubclass(class_attribute, enum.Enum):
                 return class_attribute(value)
