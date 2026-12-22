@@ -1411,17 +1411,6 @@ class TableGenerator(Eu5FileGenerator):
     def generate_work_of_art_types_table(self):
         work_of_art_types = self.parser.work_of_art_types
 
-        # Recursively looks for every artist type
-        def get_artist_type(allow_tree) -> list[str]:
-            artist_type_list = []
-            for key, node in allow_tree.iterate_with_duplicates():
-                if key == "artist_type":
-                    assert isinstance(node,str)
-                    artist_type_list.append(node.capitalize())
-                elif isinstance(node,Tree):
-                    artist_type_list += get_artist_type(node)
-            return artist_type_list
-
         def format_age_condition(key: str, tree: Tree) -> str | None:
             ages = []
             for key2, node in tree.iterate_with_duplicates():
