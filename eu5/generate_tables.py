@@ -1502,10 +1502,10 @@ class TableGenerator(Eu5FileGenerator):
             # if work_of_art_type.religion_scale_modifier is not None:
             #     base += f"{{{{#invoke:Modifier type|main|{work_of_art_type.religion_scale_modifier}|?}}}}" + "<br/>"
             if len(work_of_art_type.location_modifier):
-                base += "Location:<br/>" + self.format_modifier_section('location_modifier', work_of_art_type)
+                base += "Location:" + self.format_modifier_section('location_modifier', work_of_art_type)
             # Currently none of them have a country_modifier, but the readme specifies that possibility
             if len(work_of_art_type.country_modifier):
-                base += "Country:<br/>" + self.format_modifier_section('country_modifier', work_of_art_type)
+                base += "Country:" + self.format_modifier_section('country_modifier', work_of_art_type)
             requirements = get_extra_conditions(work_of_art_type.allow)
             if len(requirements):
                 base += f"{requirements}"
