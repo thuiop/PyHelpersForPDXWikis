@@ -1517,7 +1517,7 @@ class TableGenerator(Eu5FileGenerator):
             # 'Name': f'[[File:Work_of_art_illustration_{work_of_art_type_key}.png|24px|{work_of_art_type.display_name}]] {work_of_art_type.display_name}',
             # Use the icon instead of the illustration
             'Name': f'[[File:{work_of_art_type.get_wiki_filename()}|24px|{work_of_art_type.display_name}]] {work_of_art_type.display_name}',
-            'Artist type': self.create_wiki_list(artist_type_list) if len(artist_type_list := get_artist_type(work_of_art_type.allow)) else "Cannot be created",
+            'Artist type': self.create_wiki_list(artist_type_list) if len(artist_type_list := work_of_art_type.get_artist_type()) else "Cannot be created",
             'Capturable': '[[File:Yes.png|20px]]' if work_of_art_type.captured else '[[File:No.png|20px]]',
             'Base worth': work_of_art_type.woa_type_worth if work_of_art_type.woa_type_worth != -1 else "Cannot be sold",
             # I have no idea what these values do

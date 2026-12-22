@@ -3137,3 +3137,13 @@ class WorkOfArtType(Eu5AdvancedEntity):
 
     def get_wiki_filename_prefix(self) -> str:
         return "Work_of_art"
+
+    def get_artist_type(self) -> list[str]:
+        artist_type_list = []
+        for parents, node in self.allow.find_all_recursively_with_parents("artist_type"):
+            assert isinstance(node,str)
+            assert "NOT" not in parents
+            assert "NOR" not in parents
+            assert "NAND" not in parents
+            artist_type_list.append(node.capitalize())
+        return artist_type_list
