@@ -3138,7 +3138,8 @@ class WorkOfArtType(Eu5AdvancedEntity):
     def get_wiki_filename_prefix(self) -> str:
         return "Work_of_art"
 
-    def get_artist_type(self) -> list[str]:
+    @cached_property
+    def artist_type(self) -> list[str]:
         artist_type_list = []
         for parents, node in self.allow.find_all_recursively_with_parents("artist_type"):
             assert isinstance(node,str)
