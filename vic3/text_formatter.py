@@ -380,7 +380,10 @@ class Vic3WikiTextFormatter(WikiTextFormatter):
     def format_key_value_pair(self, key: str, value, indent):
 
         if isinstance(value, Tree):
-            return self.format_key_for_compound_statement(key) + ':' + self.format_conditions(value, indent + 1)
+            if len(value):
+                return self.format_key_for_compound_statement(key) + ':' + self.format_conditions(value, indent + 1)
+            else:
+                return ""
         elif isinstance(value, list):
             return self.create_wiki_list([self.format_key_value_pair(key, inner_value, indent + 1) for inner_value in value], indent)
         elif isinstance(value, AdvancedEntity):

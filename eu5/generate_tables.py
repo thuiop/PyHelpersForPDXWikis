@@ -1411,79 +1411,9 @@ class TableGenerator(Eu5FileGenerator):
     def generate_work_of_art_types_table(self):
         work_of_art_types = self.parser.work_of_art_types
 
-        def format_age_condition(key: str, tree: Tree) -> str | None:
-            ages = []
-            for key2, node in tree.iterate_with_duplicates():
-                if key2 != "current_age":
-                    return None
-                _, age_number, age_name = node.split("_")
-                ages.append((int(age_number),age_name.capitalize()))
-            ages = sorted(ages, key=lambda t: t[0]) 
-            if len(ages) == ages[-1][0] and key == "OR": # Ages 1 to X
-                return f"Age of {ages[-1][1]} (Age {ages[-1][0]}) or before"
-            elif 7-len(ages) == ages[0][0] and key == "OR":
-                return f"Age of {ages[0][1]} (Age {ages[0][0]}) or after"
-            elif len(ages) == ages[-1][0] and key == "NOR": # Ages 1 to X
-                return f"After Age of {ages[-1][1]} (Age {ages[-1][0]})"
-            elif 7-len(ages) == ages[0][0] and key == "NOR":
-                return f"Before Age of {ages[0][1]} (Age {ages[0][0]})"
-            else:
-                if key == "OR":
-                    title = "One of"
-                elif key == "NOR":
-                    title = "Neither of"
-                else:
-                    title = key.capitalize()
-                base = f"{title}:<br/>\n"
-                base += "\n".join([f"Age is {age_name.capitalize()} (Age {age_number})" for age_number, age_name in ages])
-                return base
-
-        def format_building_condition(key: str, tree: Tree) -> str | None:
-            if key != "location":
-                return None
-            buildings = []
-            for key2, node in tree["OR"].iterate_with_duplicates():
-                if key2 != "has_building_with_at_least_one_level":
-                    return None
-                buildings.append(node.capitalize())
-            return f"Location has a {' or a '.join(buildings)}"
-            
-
-        def get_extra_conditions(allow_tree) -> str:
-            base = ""
-            for key, node in allow_tree.iterate_with_duplicates():
-                if key == "artist_type":
-                    continue
-                
-                if isinstance(node,Tree):
-                    age_condition = format_age_condition(key,node)
-                    if age_condition is not None:
-                        base += age_condition
-                        continue
-
-                    building_condition = format_building_condition(key,node)
-                    if building_condition is not None:
-                        base += building_condition
-                        continue
-
-                    conditions = get_extra_conditions(node)
-                    if len(conditions):
-                        if key == "OR":
-                            title = "One of"
-                        elif key == "NOR":
-                            title = "Neither of"
-                        else:
-                            title = key.capitalize()
-                        base += f"{title}:<br/>\n"
-                        base += conditions
-                else:
-                    if key == "current_age":
-                        _, age_number, age_name = node.split("_")
-                        base += f"* Age is {age_name.capitalize()} (Age {age_number})\n"
-                    elif key == "has_building_with_at_least_one_level":
-                        base += f"* Has a {node.capitalize()}\n"
-
-            return base
+        def get_extra_conditions(allow_tree: Tree) -> str:
+            tree = allow_tree.filter_elements_recursively(lambda k,_: (k != "artist_type") and (k != "always"))
+            return self.parser.formatter.format_trigger(tree)
 
         def special_characteristics(work_of_art_type) -> str: 
             base = ""

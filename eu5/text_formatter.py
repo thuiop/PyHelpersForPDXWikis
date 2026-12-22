@@ -1,5 +1,5 @@
+from collections.abc import Collection, Callable
 import re
-from typing import Collection
 
 from common.paradox_lib import NameableEntity
 from common.paradox_parser import Tree
@@ -124,16 +124,24 @@ class Eu5WikiTextFormatter(Vic3WikiTextFormatter):
         return super().format_key_value_pair(key, value, indent)
 
     def format_simple_statement(self, key, value):
+        def format_current_age(val):
+            _, age_number, _ = val.split("_")
+            return f'Age is {self.parser.age[val]} (Age {age_number})'
+
         mapping = {
             'has_or_had_tag': ('Is or was {value}', self.parser.countries_including_formables),
             'tag': ('Is {value}', self.parser.countries_including_formables),
             'country_exists': ('{value} exists', self.parser.countries_including_formables),
             'has_reform': ('Has the {value} Government Reform', self.parser.government_reforms),
             'country_has_estate': ('Has the {value} estate', self.parser.estates),
+            'current_age': format_current_age,
+            'has_building_with_at_least_one_level': ("Has a {value}",self.parser.buildings),
         }
         if key in mapping:
             if isinstance(mapping[key], str):
                 return mapping[key]
+            elif isinstance(mapping[key], Callable):
+                return mapping[key](value)
             else:
                 try:
                     value = mapping[key][1][value]
