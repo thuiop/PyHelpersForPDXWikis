@@ -1071,7 +1071,7 @@ class Eu5Parser(JominiParser):
                                             )
     @cached_property
     def starting_characters(self) -> dict[str,Character]:
-        tree = self.parser.parse_file('main_menu/setup/start/05_characters.txt')
+        tree = self.setup_data["character_db"]
 
         # Annoyingly in a few instances the name is directly a string
         def get_name(node):
@@ -1100,7 +1100,7 @@ class Eu5Parser(JominiParser):
                 dip=node.get("dip"),
                 mil=node.get("mil"),
             )
-            for key, node in tree["character_db"].iterate_with_duplicates()
+            for key, node in tree.iterate_with_duplicates()
         }
 
         for character in characters.values():
@@ -1743,7 +1743,7 @@ class Eu5Parser(JominiParser):
 
     @cached_property
     def works_of_art(self) -> list[WorkOfArt]:
-        tree = self.parser.parse_file('main_menu/setup/start/11_art.txt')
+        tree = self.setup_data["work_of_art_manager"]
         works_of_art = [
             WorkOfArt(
                 display_name = localized_name if (localized_name := self.localize(node["key"])) is not None else "",
@@ -1755,7 +1755,7 @@ class Eu5Parser(JominiParser):
                 creation_date=node["creation_date"],
                 key=node["key"],
             )
-            for art_type, node in tree["work_of_art_manager"].iterate_with_duplicates()
+            for art_type, node in tree.iterate_with_duplicates()
         ]
         for work_of_art in works_of_art:
             for pair in [
