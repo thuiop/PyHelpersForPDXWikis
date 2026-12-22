@@ -1396,7 +1396,7 @@ class TableGenerator(Eu5FileGenerator):
         works_of_art = self.parser.works_of_art
         works_of_art_table_data = [{
             'Name': work_of_art.display_name,
-            'Art type': f'[[File:{work_of_art.art_type.get_wiki_filename()}|24px|{work_of_art.art_type.display_name}]] {work_of_art.art_type.display_name}',
+            'Art type': work_of_art.art_type.get_wiki_link_with_icon(),
             'Location': work_of_art.location.display_name,
             'Origin': work_of_art.origin.display_name,
             'Quality':  f"{work_of_art.quality}%",
