@@ -346,7 +346,7 @@ class Tree(MutableMapping):
         return Tree({k: v for k, v in self.dictionary.items() if filter_func(k, v)})
 
     def filter_elements_recursively(self, filter_func: Callable[[str, Any], bool]) -> 'Tree':
-        """create a new tree which only contains the elements for which filter_func returns True"""
+        """Like filter_elements but in a recursive manner"""
         return Tree({k: v.filter_elements_recursively(filter_func) if isinstance(v,Tree) else v for k, v in self.dictionary.items() if filter_func(k, v)})
 
     def update(self, other: 'Tree', overwrite_duplicate_keys_at_level: int|None = None) -> 'Tree':
