@@ -1743,7 +1743,10 @@ class Eu5Parser(JominiParser):
 
     @cached_property
     def works_of_art(self) -> list[WorkOfArt]:
-        tree = self.setup_data["work_of_art_manager"]
+        # tree = self.setup_data["work_of_art_manager"]
+        setup_start_folder = f'main_menu/{self.default_bookmark.setup_folder}/'
+        tree = self.parser.parse_file(f'{setup_start_folder}/11_art.txt')["work_of_art_manager"]
+
         works_of_art = [
             WorkOfArt(
                 display_name = localized_name if (localized_name := self.localize(node["key"])) is not None else "",
