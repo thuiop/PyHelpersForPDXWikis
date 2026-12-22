@@ -6,7 +6,7 @@ from enum import StrEnum
 from functools import cached_property, lru_cache
 from numbers import Number
 from pathlib import Path
-from typing import Any
+from typing import Any, Self
 
 from common.paradox_lib import GameConcept, NameableEntity, AdvancedEntity, PdxColor, ModifierType, Modifier, IconMixin, \
     ParsableObject, IconEntity
@@ -2093,8 +2093,7 @@ class CoatOfArms(Eu5AdvancedEntity):
     sub: Tree = None
     textured_emblem: list[Tree] = []
 
-@dataclass
-class Character:
+class Character(NameableEntity):
     key: str
     first_name: str
     culture: Culture
@@ -2106,7 +2105,7 @@ class Character:
     nickname: str | None = None
     death_date: str | None = None
     dynasty: list[Dynasty] | None = None
-    father: Character | None = None
+    father: Self | None = None
     adm: int | None = None
     dip: int | None = None
     mil: int | None = None
@@ -3114,7 +3113,7 @@ class HistoricalEarthquake:
 class WorkOfArt:
     display_name: str
     artist: Character | None
-    art_type: WorkOfArtType
+    art_type: "WorkOfArtType"
     location: Location
     origin: Location
     quality: int

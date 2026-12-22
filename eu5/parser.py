@@ -1074,36 +1074,14 @@ class Eu5Parser(JominiParser):
         tree = self.setup_data["character_db"]
 
         # Annoyingly in a few instances the name is directly a string
-        def get_name(node):
-            if node is None:
-                return None
-            elif isinstance(node,Tree):
-                val = self.localize(node["name"],return_none_instead_of_default=False)
+        def get_name(a: str, node: Tree) -> str | None:
+            if isinstance(node["first_name"],Tree):
+                val = self.localize(node["first_name"]["name"],return_none_instead_of_default=False)
             else:
-                val = self.localize(node,return_none_instead_of_default=False)
+                val = self.localize(node["first_name"],return_none_instead_of_default=False)
             return " ".join([self.localize(name,return_none_instead_of_default=False) for name in val.split(".")])
 
-        characters = {
-            key: Character(
-                key=key,
-                first_name=get_name(node["first_name"]),
-                last_name=get_name(node.get("last_name")),
-                nickname=get_name(node.get("nickname")),
-                culture=self.cultures[node["culture"]],
-                religion=self.religions[node["religion"]],
-                birth_date=node["birth_date"],
-                birth=self.locations.get(node.get("birth")),
-                tag=node["tag"],
-                dynasty=[self.dynasties.get(dynasty_name) for dynasty_name in node.get("dynasty")] if node.get("dynasty") is not None else None,
-                death_date=node.get("death_date"),
-                adm=node.get("adm"),
-                dip=node.get("dip"),
-                mil=node.get("mil"),
-            )
-            for key, node in tree.iterate_with_duplicates()
-        }
-
-        for character in characters.values():
+        def change_display_name(character: Character):
             character.display_name = character.first_name
             if character.nickname is not None:
                 character.display_name += " " + character.nickname
@@ -1111,6 +1089,15 @@ class Eu5Parser(JominiParser):
                 character.display_name += " " + character.last_name
             elif character.dynasty is not None:
                 character.display_name += " " + " ".join([dynasty.display_name for dynasty in character.dynasty])
+
+        extra_data_functions = {
+            "first_name": get_name,
+            "nickname": get_name,
+        }
+        characters = self.parse_nameable_entities(tree,Character,extra_data_functions=extra_data_functions)
+
+        for character in characters.values():
+            change_display_name(character)
 
         return characters
 

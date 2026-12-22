@@ -1,5 +1,6 @@
 import enum
 import inspect
+import types
 import typing
 from abc import ABCMeta, abstractmethod
 from collections.abc import Iterable
@@ -248,21 +249,28 @@ class JominiParser(metaclass=ABCMeta):
         if key in transform_value_functions:
             return transform_value_functions[key](value)
         elif key in class_attributes and key not in entity_values:
-            if inspect.isclass(class_attributes[key]) and issubclass(class_attributes[key], enum.Enum):
-                return class_attributes[key](value)
-            elif inspect.isclass(class_attributes[key]) and issubclass(class_attributes[key], PdxColor):
+            class_attribute = class_attributes[key]
+            _UNION_TYPES = {typing.Union, types.UnionType}
+            if typing.get_origin(class_attribute) in _UNION_TYPES:
+                args = typing.get_args(class_attribute)
+                if len(args) == 2 and any(a == types.NoneType for a in args):
+                    class_attribute = [a for a in args if a != types.NoneType][0]
+            
+            if inspect.isclass(class_attribute) and issubclass(class_attribute, enum.Enum):
+                return class_attribute(value)
+            elif inspect.isclass(class_attribute) and issubclass(class_attribute, PdxColor):
                 return self.parse_color_value(value)
-            elif typing.get_origin(class_attributes[key]) == list and inspect.isclass(
-                    typing.get_args(class_attributes[key])[0]) and issubclass(typing.get_args(class_attributes[key])[0],
+            elif typing.get_origin(class_attribute) == list and inspect.isclass(
+                    typing.get_args(class_attribute)[0]) and issubclass(typing.get_args(class_attribute)[0],
                                                                               Modifier):
                 if type(value) == list and len(value) > 0:
                     raise UnhandledEntityValueWarning(key, value, name, entity_class, 'Duplicate section')
                 else:
-                    return self._parse_modifier_data(value, typing.get_args(class_attributes[key])[0])
-            elif typing.get_origin(class_attributes[key]) == list and inspect.isclass(
-                    typing.get_args(class_attributes[key])[0]) and issubclass(
-                typing.get_args(class_attributes[key])[0], NameableEntity) and \
-                    typing.get_args(class_attributes[key])[0] != entity_class:
+                    return self._parse_modifier_data(value, typing.get_args(class_attribute)[0])
+            elif typing.get_origin(class_attribute) == list and inspect.isclass(
+                    typing.get_args(class_attribute)[0]) and issubclass(
+                typing.get_args(class_attribute)[0], NameableEntity) and \
+                    typing.get_args(class_attribute)[0] != entity_class:
                 if isinstance(value, str):
                     value = [value]
                 else:
@@ -277,19 +285,19 @@ class JominiParser(metaclass=ABCMeta):
                     value = flat_v
 
                 return [
-                    self.resolve_entity_reference(typing.get_args(class_attributes[key])[0], entity_name) for
+                    self.resolve_entity_reference(typing.get_args(class_attribute)[0], entity_name) for
                     entity_name in value]
-            elif typing.get_origin(class_attributes[key]) == list and \
-                    inspect.isclass(typing.get_args(class_attributes[key])[0]) and \
-                    issubclass(typing.get_args(class_attributes[key])[0], ParsableObject) and \
+            elif typing.get_origin(class_attribute) == list and \
+                    inspect.isclass(typing.get_args(class_attribute)[0]) and \
+                    issubclass(typing.get_args(class_attribute)[0], ParsableObject) and \
                     not issubclass(
-                        typing.get_args(class_attributes[key])[0], NameableEntity):
+                        typing.get_args(class_attribute)[0], NameableEntity):
                 if not isinstance(value, list):
                     value = [value]
-                return [self.parse_parsable_object(object_data, typing.get_args(class_attributes[key])[0]) for
+                return [self.parse_parsable_object(object_data, typing.get_args(class_attribute)[0]) for
                                 object_data in value]
-            elif inspect.isclass(class_attributes[key]) and issubclass(class_attributes[key], ParsableObject) and \
-                    class_attributes[key] != entity_class:
+            elif inspect.isclass(class_attribute) and issubclass(class_attribute, ParsableObject) and \
+                    class_attribute != entity_class:
                 if isinstance(value, list):
                     if len(value) == 0:
                         ignore_value = True
@@ -298,10 +306,10 @@ class JominiParser(metaclass=ABCMeta):
                         value = value[-1]
                         if len(different_values) > 1:
                             print(f'Warning: duplicate section "{key}" in "{name}". Using last entry "{value}"')
-                if issubclass(class_attributes[key], NameableEntity):
-                    return self.resolve_entity_reference(class_attributes[key], value)
+                if issubclass(class_attribute, NameableEntity):
+                    return self.resolve_entity_reference(class_attribute, value)
                 else:
-                    return self.parse_parsable_object(value, class_attributes[key])
+                    return self.parse_parsable_object(value, class_attribute)
             else:
                 return value
         raise UnhandledEntityValueNotice(key, value, name, entity_class)
