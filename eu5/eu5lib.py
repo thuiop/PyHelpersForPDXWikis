@@ -2105,7 +2105,7 @@ class Character:
     last_name: str | None = None
     nickname: str | None = None
     death_date: str | None = None
-    dynasty: Dynasty | None = None
+    dynasty: list[Dynasty] | None = None
     father: Character | None = None
     adm: int | None = None
     dip: int | None = None

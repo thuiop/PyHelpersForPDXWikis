@@ -1094,7 +1094,7 @@ class Eu5Parser(JominiParser):
                 birth_date=node["birth_date"],
                 birth=self.locations.get(node.get("birth")),
                 tag=node["tag"],
-                dynasty=self.dynasties.get(node.get("dynasty")),
+                dynasty=[self.dynasties.get(dynasty_name) for dynasty_name in node.get("dynasty")] if node.get("dynasty") is not None else None,
                 death_date=node.get("death_date"),
                 adm=node.get("adm"),
                 dip=node.get("dip"),
@@ -1110,7 +1110,7 @@ class Eu5Parser(JominiParser):
             elif character.last_name is not None:
                 character.display_name += " " + character.last_name
             elif character.dynasty is not None:
-                character.display_name += " " + character.dynasty.display_name
+                character.display_name += " " + " ".join([dynasty.display_name for dynasty in character.dynasty])
 
         return characters
 
